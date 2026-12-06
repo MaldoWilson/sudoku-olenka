@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sudoku para Olenka</title>
+  <meta name="description" content="Sudoku para Olenka: juego de Sudoku con niveles Fácil, Medio y Difícil." />
+  <meta name="theme-color" content="#f4f6fb" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sudoku para Olenka" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" type="image/png" href="icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">O</div>
+        <div>
+          <h1>Sudoku para Olenka</h1>
+          <p class="subtitle">Fácil · Medio · Difícil</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="stats-btn" class="icon-btn" type="button" title="Tiempos y puntajes" aria-label="Ver tiempos y puntajes por nivel">
+          <span aria-hidden="true">🏆</span>
+        </button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="difficulty-bar" role="tablist" aria-label="Nivel de dificultad">
+      <button class="diff-btn active" data-difficulty="facil" role="tab" aria-selected="true">
+        Fácil
+      </button>
+      <button class="diff-btn" data-difficulty="medio" role="tab" aria-selected="false">
+        Medio
+      </button>
+      <button class="diff-btn" data-difficulty="dificil" role="tab" aria-selected="false">
+        Difícil
+      </button>
+    </section>
+
+    <section class="stats-bar" aria-label="Estadísticas de la partida">
+      <div class="stat">
+        <span class="stat-label">Puntaje</span>
+        <span class="stat-value" id="score-display">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Errores</span>
+        <span class="stat-value" id="mistakes-display">0 / 3</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Mejor</span>
+        <span class="stat-value" id="best-time-display">--:--</span>
+      </div>
+      <div class="stat stat-timer">
+        <span class="stat-label">Tiempo</span>
+        <div class="timer-group">
+          <span class="stat-value" id="timer-display">00:00</span>
+          <button id="pause-btn" class="mini-btn" type="button" title="Pausar o reanudar" aria-label="Pausar partida">
+            ⏸
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <main class="game-layout">
+      <div class="board-wrapper">
+        <div id="sudoku-board" class="board" role="grid" aria-label="Tablero de Sudoku 9 por 9"></div>
+        <div id="pause-overlay" class="pause-overlay hidden" aria-hidden="true">
+          <div class="pause-card">
+            <p class="pause-title">Juego en pausa</p>
+            <button id="resume-btn" class="primary-btn" type="button">Reanudar</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Controles del juego">
+        <div class="action-buttons">
+          <button id="undo-btn" class="action-btn" type="button" title="Deshacer (Ctrl+Z)">
+            <span class="action-icon" aria-hidden="true">↶</span>
+            <span class="action-label">Deshacer</span>
+          </button>
+          <button id="erase-btn" class="action-btn" type="button" title="Borrar celda (Supr)">
+            <span class="action-icon" aria-hidden="true">⌫</span>
+            <span class="action-label">Borrar</span>
+          </button>
+          <button id="notes-btn" class="action-btn" type="button" title="Modo notas (N)" aria-pressed="false">
+            <span class="badge" id="notes-badge">OFF</span>
+            <span class="action-icon" aria-hidden="true">✎</span>
+            <span class="action-label">Notas</span>
+          </button>
+          <button id="hint-btn" class="action-btn" type="button" title="Mostrar pista (H)">
+            <span class="badge" id="hints-badge">5</span>
+            <span class="action-icon" aria-hidden="true">💡</span>
+            <span class="action-label">Pista</span>
+          </button>
+        </div>
+
+        <div id="numpad" class="numpad" aria-label="Teclado numérico"></div>
+
+        <button id="new-game-btn" class="primary-btn full-width" type="button">
+          Nuevo juego
+        </button>
+
+        <p class="shortcuts-hint">
+          Teclado: <strong>Flechas</strong> para mover, <strong>1–9</strong> para escribir,
+          <strong>N</strong> notas, <strong>Supr</strong> borrar, <strong>Ctrl+Z</strong> deshacer.
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal de Victoria / Fin de partida -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div id="modal-emoji" class="modal-emoji" aria-hidden="true">🏆</div>
+      <h2 id="modal-title">¡Excelente trabajo!</h2>
+      <p id="modal-message" class="modal-message">Has completado el Sudoku.</p>
+
+      <div class="modal-stats modal-stats-4">
+        <div class="modal-stat">
+          <span>Nivel</span>
+          <strong id="modal-difficulty">Fácil</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Puntaje</span>
+          <strong id="modal-score">0</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Tiempo</span>
+          <strong id="modal-time">00:00</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Errores</span>
+          <strong id="modal-mistakes">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal-secondary-btn" class="secondary-btn hidden" type="button">Seguir jugando</button>
+        <button id="modal-primary-btn" class="primary-btn" type="button">Jugar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Estadísticas (Tiempos y Puntajes por nivel) -->
+  <div id="stats-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <div class="modal-card stats-modal-card">
+      <div class="stats-modal-header">
+        <h2 id="stats-modal-title">🏆 Tiempos y Puntajes</h2>
+        <button id="stats-close-btn" class="mini-btn" type="button" aria-label="Cerrar estadísticas">✕</button>
+      </div>
+
+      <div id="stats-levels-list" class="stats-levels-list"></div>
+
+      <div class="modal-actions stats-modal-actions">
+        <button id="reset-stats-btn" class="secondary-btn" type="button">Reiniciar récords</button>
+        <button id="stats-ok-btn" class="primary-btn" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sudoku.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
