@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Juegos para Olenka</title>
-  <meta name="description" content="Sudoku para Olenka y Sopas de letras en español con temáticas." />
+  <meta name="description" content="Sudoku para Olenka, Sopas de letras y Crucigramas en español con temáticas." />
   <meta name="theme-color" content="#f4f6fb" id="theme-color-meta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" href="icon-180.png" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=30" />
 </head>
 <body>
   <div class="app">
@@ -69,6 +69,21 @@
             <p class="menu-card-desc">14 temáticas en español</p>
             <div class="menu-card-footer">
               <span id="menu-ws-badge" class="menu-card-badge hidden"></span>
+              <span class="menu-card-cta">Jugar →</span>
+            </div>
+          </button>
+
+          <button id="open-crossword-btn" class="menu-card menu-card-cw" type="button">
+            <div class="menu-card-deco menu-card-deco-cw" aria-hidden="true">
+              <span>C</span><span>R</span><span>U</span>
+              <span></span><span>I</span><span></span>
+              <span>Z</span><span>A</span><span>S</span>
+            </div>
+            <div class="menu-card-icon cw-icon" aria-hidden="true">A┼B</div>
+            <h3 class="menu-card-title">Crucigramas</h3>
+            <p class="menu-card-desc">14 temáticas en español</p>
+            <div class="menu-card-footer">
+              <span id="menu-cw-badge" class="menu-card-badge hidden"></span>
               <span class="menu-card-cta">Jugar →</span>
             </div>
           </button>
@@ -285,6 +300,114 @@
       </main>
     </section>
 
+    <!-- ==================== VISTA CRUCIGRAMAS ==================== -->
+    <section id="view-crossword" class="view-section hidden">
+      <header class="header">
+        <div class="brand">
+          <button id="cw-back-btn" class="back-btn" type="button" aria-label="Volver al menú principal">
+            ← Menú
+          </button>
+          <div>
+            <h1>Crucigramas</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="cw-stats-btn" class="icon-btn" type="button" title="Récords de crucigramas" aria-label="Ver récords de crucigramas">
+            <span aria-hidden="true">🏆</span>
+          </button>
+          <button class="icon-btn theme-toggle-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+            <span class="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="ws-current-theme-bar" aria-label="Temática actual del crucigrama">
+        <div class="ws-current-theme-info">
+          <span class="ws-current-theme-label">Temática actual</span>
+          <div class="ws-current-theme-value">
+            <span id="cw-current-theme-emoji" aria-hidden="true">🍎</span>
+            <strong id="cw-current-theme-name">Frutas y comidas</strong>
+          </div>
+        </div>
+        <span id="cw-current-theme-index" class="ws-current-theme-pill">1 / 14</span>
+      </section>
+
+      <section class="stats-bar" aria-label="Estadísticas del crucigrama">
+        <div class="stat">
+          <span class="stat-label">Palabras</span>
+          <span class="stat-value" id="cw-solved-display">0 / 15</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Pistas</span>
+          <span class="stat-value" id="cw-hints-display">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Mejor</span>
+          <span class="stat-value" id="cw-best-time-display">--:--</span>
+        </div>
+        <div class="stat stat-timer">
+          <span class="stat-label">Tiempo</span>
+          <div class="timer-group">
+            <span class="stat-value" id="cw-timer-display">00:00</span>
+            <button id="cw-pause-btn" class="mini-btn" type="button" title="Pausar o reanudar" aria-label="Pausar crucigrama">
+              ⏸
+            </button>
+            <button id="cw-reset-btn" class="mini-btn" type="button" title="Reiniciar crucigrama y tiempo" aria-label="Reiniciar crucigrama y tiempo">
+              ↺
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main class="cw-layout">
+        <div class="cw-board-column">
+          <div class="cw-clue-bar" aria-live="polite">
+            <button id="cw-prev-clue-btn" class="mini-btn" type="button" aria-label="Pista anterior">◀</button>
+            <div id="cw-active-clue-text" class="cw-active-clue-text">Toca una casilla para ver su pista</div>
+            <button id="cw-next-clue-btn" class="mini-btn" type="button" aria-label="Pista siguiente">▶</button>
+          </div>
+
+          <div class="cw-board-wrapper">
+            <div id="cw-board" class="cw-board" role="grid" aria-label="Tablero de crucigrama"></div>
+            <div id="cw-pause-overlay" class="pause-overlay hidden" aria-hidden="true">
+              <div class="pause-card">
+                <p id="cw-pause-title" class="pause-title">¿Lista para resolver?</p>
+                <button id="cw-resume-btn" class="primary-btn" type="button">Empezar juego</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cw-keyboard" class="cw-keyboard" aria-label="Teclado en español"></div>
+        </div>
+
+        <aside class="cw-sidebar" aria-label="Pistas y controles del crucigrama">
+          <div class="cw-actions">
+            <button id="cw-check-btn" class="secondary-btn cw-action-btn" type="button">
+              ✓ Comprobar
+            </button>
+            <button id="cw-hint-btn" class="secondary-btn cw-action-btn" type="button">
+              💡 Pista
+            </button>
+            <button id="cw-new-game-btn" class="primary-btn cw-action-btn" type="button">
+              Nuevo
+            </button>
+          </div>
+
+          <div class="cw-clues-columns">
+            <div class="cw-clues-group">
+              <h3>Horizontales</h3>
+              <div id="cw-clues-h" class="cw-clues-list"></div>
+            </div>
+            <div class="cw-clues-group">
+              <h3>Verticales</h3>
+              <div id="cw-clues-v" class="cw-clues-list"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </section>
+
     <footer class="app-footer">
       <span class="footer-pill">
         Hecho por tu novio lindo <strong>Matías</strong> <span class="heart-beat" aria-hidden="true">❤️</span>
@@ -388,6 +511,52 @@
     </div>
   </div>
 
+  <!-- Modal de Victoria (Crucigramas) -->
+  <div id="cw-win-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cw-win-title">
+    <div class="modal-card">
+      <div id="cw-win-emoji" class="modal-emoji" aria-hidden="true">🎉</div>
+      <h2 id="cw-win-title">¡Crucigrama completado!</h2>
+      <p id="cw-win-message" class="modal-message">¡Completaste todo el crucigrama!</p>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span>Temática</span>
+          <strong id="cw-win-theme">Frutas y comidas</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Tiempo</span>
+          <strong id="cw-win-time">00:00</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Pistas</span>
+          <strong id="cw-win-hints">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="cw-win-menu-btn" class="secondary-btn" type="button">Ir al menú</button>
+        <button id="cw-win-new-btn" class="primary-btn" type="button">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Estadísticas (Crucigramas) -->
+  <div id="cw-stats-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cw-stats-modal-title">
+    <div class="modal-card stats-modal-card">
+      <div class="stats-modal-header">
+        <h2 id="cw-stats-modal-title">🏆 Récords · Crucigramas</h2>
+        <button id="cw-stats-close-btn" class="mini-btn" type="button" aria-label="Cerrar estadísticas">✕</button>
+      </div>
+
+      <div id="cw-stats-list" class="stats-levels-list ws-stats-scroll"></div>
+
+      <div class="modal-actions stats-modal-actions">
+        <button id="cw-reset-stats-btn" class="secondary-btn" type="button">Reiniciar récords</button>
+        <button id="cw-stats-ok-btn" class="primary-btn" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Confirmación reutilizable -->
   <div id="confirm-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
     <div class="modal-card">
@@ -403,9 +572,11 @@
     </div>
   </div>
 
-  <script src="sudoku.js?v=27"></script>
-  <script src="wordsearch.js?v=27"></script>
-  <script src="wordsearch-ui.js?v=27"></script>
-  <script src="app.js?v=27"></script>
+  <script src="sudoku.js?v=29"></script>
+  <script src="wordsearch.js?v=29"></script>
+  <script src="wordsearch-ui.js?v=29"></script>
+  <script src="crossword.js?v=32"></script>
+  <script src="crossword-ui.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

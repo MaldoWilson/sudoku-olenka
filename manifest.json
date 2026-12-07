@@ -1,7 +1,7 @@
 {
   "name": "Juegos para Olenka",
   "short_name": "Juegos Olenka",
-  "description": "Sudoku para Olenka y Sopas de letras en español con temáticas, modo notas y juego sin conexión.",
+  "description": "Sudoku para Olenka, Sopas de letras y Crucigramas en español con temáticas y juego sin conexión.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

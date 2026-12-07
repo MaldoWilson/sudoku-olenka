@@ -53,12 +53,16 @@
   const viewMenu = document.getElementById('view-menu');
   const viewSudoku = document.getElementById('view-sudoku');
   const viewWordSearch = document.getElementById('view-wordsearch');
+  const viewCrossword = document.getElementById('view-crossword');
   const openSudokuBtn = document.getElementById('open-sudoku-btn');
   const openWordSearchBtn = document.getElementById('open-wordsearch-btn');
+  const openCrosswordBtn = document.getElementById('open-crossword-btn');
   const sudokuBackBtn = document.getElementById('sudoku-back-btn');
   const wsBackBtn = document.getElementById('ws-back-btn');
+  const cwBackBtn = document.getElementById('cw-back-btn');
   const menuSudokuBadge = document.getElementById('menu-sudoku-badge');
   const menuWsBadge = document.getElementById('menu-ws-badge');
+  const menuCwBadge = document.getElementById('menu-cw-badge');
 
   let currentView = 'menu';
   let sudokuInitialized = false;
@@ -1057,6 +1061,16 @@
         menuWsBadge.classList.add('hidden');
       }
     }
+
+    if (typeof CrosswordApp !== 'undefined' && menuCwBadge) {
+      const cwSummary = CrosswordApp.getSavedSummary();
+      if (cwSummary) {
+        menuCwBadge.textContent = `En curso · ${cwSummary.solved}/${cwSummary.total}`;
+        menuCwBadge.classList.remove('hidden');
+      } else {
+        menuCwBadge.classList.add('hidden');
+      }
+    }
   }
 
   function ensureSudokuReady() {
@@ -1081,11 +1095,17 @@
     if (currentView === 'wordsearch' && typeof WordSearchApp !== 'undefined') {
       WordSearchApp.close();
     }
+    if (currentView === 'crossword' && typeof CrosswordApp !== 'undefined') {
+      CrosswordApp.close();
+    }
 
     currentView = viewName;
     viewMenu.classList.toggle('hidden', viewName !== 'menu');
     viewSudoku.classList.toggle('hidden', viewName !== 'sudoku');
     viewWordSearch.classList.toggle('hidden', viewName !== 'wordsearch');
+    if (viewCrossword) {
+      viewCrossword.classList.toggle('hidden', viewName !== 'crossword');
+    }
 
     if (viewName === 'menu') {
       updateMenuBadges();
@@ -1098,6 +1118,8 @@
       startTimer();
     } else if (viewName === 'wordsearch' && typeof WordSearchApp !== 'undefined') {
       WordSearchApp.open();
+    } else if (viewName === 'crossword' && typeof CrosswordApp !== 'undefined') {
+      CrosswordApp.open();
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1107,8 +1129,14 @@
 
   openSudokuBtn.addEventListener('click', () => showView('sudoku'));
   openWordSearchBtn.addEventListener('click', () => showView('wordsearch'));
+  if (openCrosswordBtn) {
+    openCrosswordBtn.addEventListener('click', () => showView('crossword'));
+  }
   sudokuBackBtn.addEventListener('click', () => showView('menu'));
   wsBackBtn.addEventListener('click', () => showView('menu'));
+  if (cwBackBtn) {
+    cwBackBtn.addEventListener('click', () => showView('menu'));
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (
