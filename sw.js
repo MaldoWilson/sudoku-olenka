@@ -1,9 +1,11 @@
-const CACHE_NAME = 'olenka-sudoku-v4';
+const CACHE_NAME = 'olenka-sudoku-v24';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './sudoku.js',
+  './wordsearch.js',
+  './wordsearch-ui.js',
   './app.js',
   './manifest.json',
   './icon-180.png',

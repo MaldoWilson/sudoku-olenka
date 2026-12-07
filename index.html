@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Sudoku para Olenka</title>
-  <meta name="description" content="Sudoku para Olenka: juego de Sudoku con niveles Fácil, Medio y Difícil." />
+  <title>Juegos para Olenka</title>
+  <meta name="description" content="Sudoku para Olenka y Sopas de letras en español con temáticas." />
   <meta name="theme-color" content="#f4f6fb" id="theme-color-meta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Sudoku para Olenka" />
+  <meta name="apple-mobile-web-app-title" content="Juegos Olenka" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" href="icon-180.png" />
@@ -16,113 +16,283 @@
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">O</div>
-        <div>
-          <h1>Sudoku para Olenka</h1>
-          <p class="subtitle">Fácil · Medio · Difícil</p>
-        </div>
-      </div>
 
-      <div class="header-actions">
-        <button id="stats-btn" class="icon-btn" type="button" title="Tiempos y puntajes" aria-label="Ver tiempos y puntajes por nivel">
-          <span aria-hidden="true">🏆</span>
-        </button>
-        <button id="theme-toggle" class="icon-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
-          <span id="theme-icon" aria-hidden="true">🌙</span>
-        </button>
-      </div>
-    </header>
-
-    <section class="difficulty-bar" role="tablist" aria-label="Nivel de dificultad">
-      <button class="diff-btn active" data-difficulty="facil" role="tab" aria-selected="true">
-        Fácil
-      </button>
-      <button class="diff-btn" data-difficulty="medio" role="tab" aria-selected="false">
-        Medio
-      </button>
-      <button class="diff-btn" data-difficulty="dificil" role="tab" aria-selected="false">
-        Difícil
-      </button>
-    </section>
-
-    <section class="stats-bar" aria-label="Estadísticas de la partida">
-      <div class="stat">
-        <span class="stat-label">Puntaje</span>
-        <span class="stat-value" id="score-display">0</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Errores</span>
-        <span class="stat-value" id="mistakes-display">0 / 3</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Mejor</span>
-        <span class="stat-value" id="best-time-display">--:--</span>
-      </div>
-      <div class="stat stat-timer">
-        <span class="stat-label">Tiempo</span>
-        <div class="timer-group">
-          <span class="stat-value" id="timer-display">00:00</span>
-          <button id="pause-btn" class="mini-btn" type="button" title="Pausar o reanudar" aria-label="Pausar partida">
-            ⏸
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <main class="game-layout">
-      <div class="board-wrapper">
-        <div id="sudoku-board" class="board" role="grid" aria-label="Tablero de Sudoku 9 por 9"></div>
-        <div id="pause-overlay" class="pause-overlay hidden" aria-hidden="true">
-          <div class="pause-card">
-            <p class="pause-title">Juego en pausa</p>
-            <button id="resume-btn" class="primary-btn" type="button">Reanudar</button>
+    <!-- ==================== MENÚ PRINCIPAL ==================== -->
+    <section id="view-menu" class="view-section">
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon brand-icon-love" aria-hidden="true">O</div>
+          <div>
+            <h1>Juegos para Olenka</h1>
+            <p class="subtitle">Tu rincón de juegos favoritos</p>
           </div>
         </div>
-      </div>
 
-      <aside class="controls" aria-label="Controles del juego">
-        <div class="action-buttons">
-          <button id="undo-btn" class="action-btn" type="button" title="Deshacer (Ctrl+Z)">
-            <span class="action-icon" aria-hidden="true">↶</span>
-            <span class="action-label">Deshacer</span>
-          </button>
-          <button id="erase-btn" class="action-btn" type="button" title="Borrar celda (Supr)">
-            <span class="action-icon" aria-hidden="true">⌫</span>
-            <span class="action-label">Borrar</span>
-          </button>
-          <button id="notes-btn" class="action-btn" type="button" title="Modo notas (N)" aria-pressed="false">
-            <span class="badge" id="notes-badge">OFF</span>
-            <span class="action-icon" aria-hidden="true">✎</span>
-            <span class="action-label">Notas</span>
-          </button>
-          <button id="hint-btn" class="action-btn" type="button" title="Mostrar pista (H)">
-            <span class="badge" id="hints-badge">5</span>
-            <span class="action-icon" aria-hidden="true">💡</span>
-            <span class="action-label">Pista</span>
+        <div class="header-actions">
+          <button class="icon-btn theme-toggle-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+            <span class="theme-icon" aria-hidden="true">🌙</span>
           </button>
         </div>
+      </header>
 
-        <div id="numpad" class="numpad" aria-label="Teclado numérico"></div>
+      <div class="home-stage">
+        <div class="home-hero">
+          <span class="home-pill">✨ Hecho especialmente para ti ✨</span>
+          <h2 class="home-greeting">¿Qué jugamos hoy, <span class="gradient-name">Olenka</span>?</h2>
+          <p class="home-sub">Elige un juego para relajarte, divertirte y superar tus récords.</p>
+        </div>
 
-        <button id="new-game-btn" class="primary-btn full-width" type="button">
-          Nuevo juego
+        <div class="menu-grid">
+          <button id="open-sudoku-btn" class="menu-card menu-card-sudoku" type="button">
+            <div class="menu-card-deco" aria-hidden="true">
+              <span>5</span><span>3</span><span></span>
+              <span>6</span><span></span><span>9</span>
+              <span></span><span>8</span><span>1</span>
+            </div>
+            <div class="menu-card-icon sudoku-icon" aria-hidden="true">9×9</div>
+            <h3 class="menu-card-title">Sudoku para Olenka</h3>
+            <p class="menu-card-desc">Niveles Fácil, Medio y Difícil</p>
+            <div class="menu-card-footer">
+              <span id="menu-sudoku-badge" class="menu-card-badge hidden"></span>
+              <span class="menu-card-cta">Jugar →</span>
+            </div>
+          </button>
+
+          <button id="open-wordsearch-btn" class="menu-card menu-card-ws" type="button">
+            <div class="menu-card-deco menu-card-deco-ws" aria-hidden="true">
+              <span>S</span><span>O</span><span>P</span>
+              <span>A</span><span>♥</span><span>L</span>
+              <span>E</span><span>T</span><span>R</span>
+            </div>
+            <div class="menu-card-icon ws-icon" aria-hidden="true">ABC</div>
+            <h3 class="menu-card-title">Sopas de letras</h3>
+            <p class="menu-card-desc">14 temáticas en español</p>
+            <div class="menu-card-footer">
+              <span id="menu-ws-badge" class="menu-card-badge hidden"></span>
+              <span class="menu-card-cta">Jugar →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA SUDOKU ==================== -->
+    <section id="view-sudoku" class="view-section hidden">
+      <header class="header">
+        <div class="brand">
+          <button id="sudoku-back-btn" class="back-btn" type="button" aria-label="Volver al menú principal">
+            ← Menú
+          </button>
+          <div>
+            <h1>Sudoku para Olenka</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="stats-btn" class="icon-btn" type="button" title="Tiempos y puntajes" aria-label="Ver tiempos y puntajes por nivel">
+            <span aria-hidden="true">🏆</span>
+          </button>
+          <button id="theme-toggle" class="icon-btn theme-toggle-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+            <span id="theme-icon" class="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="difficulty-bar" role="tablist" aria-label="Nivel de dificultad">
+        <button class="diff-btn active" data-difficulty="facil" role="tab" aria-selected="true">
+          Fácil
         </button>
+        <button class="diff-btn" data-difficulty="medio" role="tab" aria-selected="false">
+          Medio
+        </button>
+        <button class="diff-btn" data-difficulty="dificil" role="tab" aria-selected="false">
+          Difícil
+        </button>
+      </section>
 
-        <p class="shortcuts-hint">
-          Teclado: <strong>Flechas</strong> para mover, <strong>1–9</strong> para escribir,
-          <strong>N</strong> notas, <strong>Supr</strong> borrar, <strong>Ctrl+Z</strong> deshacer.
-        </p>
-      </aside>
-    </main>
+      <section class="stats-bar" aria-label="Estadísticas de la partida">
+        <div class="stat">
+          <span class="stat-label">Puntaje</span>
+          <span class="stat-value" id="score-display">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Errores</span>
+          <span class="stat-value" id="mistakes-display">0 / 3</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Mejor</span>
+          <span class="stat-value" id="best-time-display">--:--</span>
+        </div>
+        <div class="stat stat-timer">
+          <span class="stat-label">Tiempo</span>
+          <div class="timer-group">
+            <span class="stat-value" id="timer-display">00:00</span>
+            <button id="pause-btn" class="mini-btn" type="button" title="Pausar o reanudar" aria-label="Pausar partida">
+              ⏸
+            </button>
+            <button id="sudoku-reset-btn" class="mini-btn" type="button" title="Reiniciar partida y tiempo" aria-label="Reiniciar partida y tiempo">
+              ↺
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main class="game-layout">
+        <div class="board-wrapper">
+          <div id="sudoku-board" class="board" role="grid" aria-label="Tablero de Sudoku 9 por 9"></div>
+          <div id="pause-overlay" class="pause-overlay hidden" aria-hidden="true">
+            <div class="pause-card">
+              <p id="sudoku-pause-title" class="pause-title">¿Lista para jugar?</p>
+              <button id="resume-btn" class="primary-btn" type="button">Empezar juego</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="controls" aria-label="Controles del juego">
+          <div class="action-buttons">
+            <button id="undo-btn" class="action-btn" type="button" title="Deshacer (Ctrl+Z)">
+              <span class="action-icon" aria-hidden="true">↶</span>
+              <span class="action-label">Deshacer</span>
+            </button>
+            <button id="erase-btn" class="action-btn" type="button" title="Borrar celda (Supr)">
+              <span class="action-icon" aria-hidden="true">
+                <svg class="eraser-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21.2 7.8c.8.8.8 2 0 2.8L11.8 20"/>
+                  <path d="M8.5 7.7l7.8 7.8"/>
+                </svg>
+              </span>
+              <span class="action-label">Borrar</span>
+            </button>
+            <button id="notes-btn" class="action-btn" type="button" title="Modo notas (N)" aria-pressed="false">
+              <span class="badge" id="notes-badge">OFF</span>
+              <span class="action-icon" aria-hidden="true">✎</span>
+              <span class="action-label">Notas</span>
+            </button>
+            <button id="hint-btn" class="action-btn" type="button" title="Mostrar pista (H)">
+              <span class="badge" id="hints-badge">5</span>
+              <span class="action-icon" aria-hidden="true">💡</span>
+              <span class="action-label">Pista</span>
+            </button>
+          </div>
+
+          <div id="numpad" class="numpad" aria-label="Teclado numérico"></div>
+
+          <button id="new-game-btn" class="primary-btn full-width" type="button">
+            Nuevo juego
+          </button>
+
+          <p class="shortcuts-hint">
+            Teclado: <strong>Flechas</strong> para mover, <strong>1–9</strong> para escribir,
+            <strong>N</strong> notas, <strong>Supr</strong> borrar, <strong>Ctrl+Z</strong> deshacer.
+          </p>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ==================== VISTA SOPAS DE LETRAS ==================== -->
+    <section id="view-wordsearch" class="view-section hidden">
+      <header class="header">
+        <div class="brand">
+          <button id="ws-back-btn" class="back-btn" type="button" aria-label="Volver al menú principal">
+            ← Menú
+          </button>
+          <div>
+            <h1>Sopas de letras</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="ws-stats-btn" class="icon-btn" type="button" title="Récords de sopas de letras" aria-label="Ver récords de sopas de letras">
+            <span aria-hidden="true">🏆</span>
+          </button>
+          <button class="icon-btn theme-toggle-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema claro u oscuro">
+            <span class="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="ws-current-theme-bar" class="ws-current-theme-bar" aria-label="Temática actual">
+        <div class="ws-current-theme-info">
+          <span class="ws-current-theme-label">Temática actual</span>
+          <div class="ws-current-theme-value">
+            <span id="ws-current-theme-emoji" aria-hidden="true">🍎</span>
+            <strong id="ws-current-theme-name">Frutas y verduras</strong>
+          </div>
+        </div>
+        <span id="ws-current-theme-index" class="ws-current-theme-pill">1 / 14</span>
+      </section>
+
+      <section class="stats-bar" aria-label="Estadísticas de la sopa de letras">
+        <div class="stat">
+          <span class="stat-label">Encontradas</span>
+          <span class="stat-value" id="ws-found-display">0 / 30</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Pistas</span>
+          <span class="stat-value" id="ws-hints-display">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Mejor</span>
+          <span class="stat-value" id="ws-best-time-display">--:--</span>
+        </div>
+        <div class="stat stat-timer">
+          <span class="stat-label">Tiempo</span>
+          <div class="timer-group">
+            <span class="stat-value" id="ws-timer-display">00:00</span>
+            <button id="ws-pause-btn" class="mini-btn" type="button" title="Pausar o reanudar" aria-label="Pausar sopa de letras">
+              ⏸
+            </button>
+            <button id="ws-reset-btn" class="mini-btn" type="button" title="Reiniciar sopa y tiempo" aria-label="Reiniciar sopa y tiempo">
+              ↺
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <main class="ws-layout">
+        <div class="ws-board-column">
+          <div id="ws-selection-preview" class="ws-selection-preview" aria-live="polite">
+            Arrastra sobre las letras o toca inicio y fin
+          </div>
+
+          <div class="ws-board-wrapper">
+            <div id="ws-board" class="ws-board" role="grid" aria-label="Tablero de sopa de letras"></div>
+            <div id="ws-pause-overlay" class="pause-overlay hidden" aria-hidden="true">
+              <div class="pause-card">
+                <p id="ws-pause-title" class="pause-title">¿Lista para buscar?</p>
+                <button id="ws-resume-btn" class="primary-btn" type="button">Empezar juego</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="ws-sidebar" aria-label="Palabras y controles">
+          <div class="ws-actions">
+            <button id="ws-hint-btn" class="secondary-btn ws-action-btn" type="button">
+              💡 Pista
+            </button>
+            <button id="ws-new-game-btn" class="primary-btn ws-action-btn" type="button">
+              Nueva sopa
+            </button>
+          </div>
+
+          <div class="ws-words-header">
+            <h2>Palabras a buscar</h2>
+          </div>
+
+          <div id="ws-word-list" class="ws-word-list" aria-label="Lista de 30 palabras"></div>
+        </aside>
+      </main>
+    </section>
 
     <footer class="app-footer">
-      Hecho por tu novio lindo <strong>Matías</strong> ❤️
+      <span class="footer-pill">
+        Hecho por tu novio lindo <strong>Matías</strong> <span class="heart-beat" aria-hidden="true">❤️</span>
+      </span>
     </footer>
   </div>
 
-  <!-- Modal de Victoria / Fin de partida -->
+  <!-- Modal de Victoria / Fin de partida (Sudoku) -->
   <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div id="modal-emoji" class="modal-emoji" aria-hidden="true">🏆</div>
@@ -155,7 +325,7 @@
     </div>
   </div>
 
-  <!-- Modal de Estadísticas (Tiempos y Puntajes por nivel) -->
+  <!-- Modal de Estadísticas (Sudoku) -->
   <div id="stats-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
     <div class="modal-card stats-modal-card">
       <div class="stats-modal-header">
@@ -172,7 +342,70 @@
     </div>
   </div>
 
+  <!-- Modal de Victoria (Sopas de letras) -->
+  <div id="ws-win-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ws-win-title">
+    <div class="modal-card">
+      <div id="ws-win-emoji" class="modal-emoji" aria-hidden="true">🎉</div>
+      <h2 id="ws-win-title">¡Sopa completada!</h2>
+      <p id="ws-win-message" class="modal-message">¡Encontraste las 30 palabras!</p>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span>Temática</span>
+          <strong id="ws-win-theme">Frutas y verduras</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Tiempo</span>
+          <strong id="ws-win-time">00:00</strong>
+        </div>
+        <div class="modal-stat">
+          <span>Pistas</span>
+          <strong id="ws-win-hints">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="ws-win-menu-btn" class="secondary-btn" type="button">Ir al menú</button>
+        <button id="ws-win-new-btn" class="primary-btn" type="button">Nueva sopa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Estadísticas (Sopas de letras) -->
+  <div id="ws-stats-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ws-stats-modal-title">
+    <div class="modal-card stats-modal-card">
+      <div class="stats-modal-header">
+        <h2 id="ws-stats-modal-title">🏆 Récords · Sopas de letras</h2>
+        <button id="ws-stats-close-btn" class="mini-btn" type="button" aria-label="Cerrar estadísticas">✕</button>
+      </div>
+
+      <div id="ws-stats-list" class="stats-levels-list ws-stats-scroll"></div>
+
+      <div class="modal-actions stats-modal-actions">
+        <button id="ws-reset-stats-btn" class="secondary-btn" type="button">Reiniciar récords</button>
+        <button id="ws-stats-ok-btn" class="primary-btn" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación reutilizable -->
+  <div id="confirm-modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div id="confirm-modal-emoji" class="modal-emoji" aria-hidden="true">↺</div>
+      <h2 id="confirm-modal-title">¿Reiniciar partida?</h2>
+      <p id="confirm-modal-message" class="modal-message">
+        Se reiniciará el tablero actual y el tiempo volverá a 00:00.
+      </p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="secondary-btn" type="button">Cancelar</button>
+        <button id="confirm-ok-btn" class="primary-btn" type="button">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
   <script src="sudoku.js"></script>
+  <script src="wordsearch.js"></script>
+  <script src="wordsearch-ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

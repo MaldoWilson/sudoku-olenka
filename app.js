@@ -4,7 +4,10 @@
     BEST_TIMES: 'sudoku_best_times_v1',
     STATS: 'sudoku_stats_v1',
     THEME: 'sudoku_theme_v1',
+    PLAYED: 'sudoku_played_puzzles_v1',
   };
+
+  const MAX_PLAYED_HISTORY = 500;
 
   const SCORE_RULES = {
     facil: { cell: 100, win: 500, targetSec: 600 },
@@ -23,8 +26,10 @@
   const bestTimeEl = document.getElementById('best-time-display');
   const timerEl = document.getElementById('timer-display');
   const pauseBtn = document.getElementById('pause-btn');
+  const sudokuResetBtn = document.getElementById('sudoku-reset-btn');
   const resumeBtn = document.getElementById('resume-btn');
   const pauseOverlay = document.getElementById('pause-overlay');
+  const pauseTitleEl = document.getElementById('sudoku-pause-title');
 
   const undoBtn = document.getElementById('undo-btn');
   const eraseBtn = document.getElementById('erase-btn');
@@ -41,8 +46,22 @@
   const statsOkBtn = document.getElementById('stats-ok-btn');
   const resetStatsBtn = document.getElementById('reset-stats-btn');
 
-  const themeToggleBtn = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
+  const themeToggleBtns = document.querySelectorAll('.theme-toggle-btn');
+  const themeIcons = document.querySelectorAll('.theme-icon');
+
+  // Referencias de navegación entre vistas
+  const viewMenu = document.getElementById('view-menu');
+  const viewSudoku = document.getElementById('view-sudoku');
+  const viewWordSearch = document.getElementById('view-wordsearch');
+  const openSudokuBtn = document.getElementById('open-sudoku-btn');
+  const openWordSearchBtn = document.getElementById('open-wordsearch-btn');
+  const sudokuBackBtn = document.getElementById('sudoku-back-btn');
+  const wsBackBtn = document.getElementById('ws-back-btn');
+  const menuSudokuBadge = document.getElementById('menu-sudoku-badge');
+  const menuWsBadge = document.getElementById('menu-ws-badge');
+
+  let currentView = 'menu';
+  let sudokuInitialized = false;
 
   const modalBackdrop = document.getElementById('modal-backdrop');
   const modalEmoji = document.getElementById('modal-emoji');
@@ -54,6 +73,54 @@
   const modalMistakes = document.getElementById('modal-mistakes');
   const modalPrimaryBtn = document.getElementById('modal-primary-btn');
   const modalSecondaryBtn = document.getElementById('modal-secondary-btn');
+
+  // Modal de confirmación reutilizable
+  const confirmModalBackdrop = document.getElementById('confirm-modal-backdrop');
+  const confirmModalEmoji = document.getElementById('confirm-modal-emoji');
+  const confirmModalTitle = document.getElementById('confirm-modal-title');
+  const confirmModalMessage = document.getElementById('confirm-modal-message');
+  const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+  const confirmOkBtn = document.getElementById('confirm-ok-btn');
+  let confirmCallback = null;
+  let confirmCancelCallback = null;
+
+  function closeConfirmModal(runCancel = false) {
+    confirmModalBackdrop.classList.add('hidden');
+    const cancelCb = confirmCancelCallback;
+    confirmCallback = null;
+    confirmCancelCallback = null;
+    if (runCancel && typeof cancelCb === 'function') {
+      cancelCb();
+    }
+  }
+
+  function showConfirmModal({
+    emoji = '↺',
+    title = '¿Estás segura?',
+    message = '',
+    confirmText = 'Sí, continuar',
+    onConfirm,
+    onCancel,
+  }) {
+    confirmModalEmoji.textContent = emoji;
+    confirmModalTitle.textContent = title;
+    confirmModalMessage.textContent = message;
+    confirmOkBtn.textContent = confirmText;
+    confirmCallback = onConfirm || null;
+    confirmCancelCallback = onCancel || null;
+    confirmModalBackdrop.classList.remove('hidden');
+  }
+
+  confirmCancelBtn.addEventListener('click', () => closeConfirmModal(true));
+  confirmOkBtn.addEventListener('click', () => {
+    const cb = confirmCallback;
+    closeConfirmModal(false);
+    if (typeof cb === 'function') cb();
+  });
+  confirmModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === confirmModalBackdrop) closeConfirmModal(true);
+  });
+  window.showConfirmModal = showConfirmModal;
 
   // Estado del juego
   let state = {
@@ -269,7 +336,7 @@
   function startTimer() {
     stopTimer();
     timerId = setInterval(() => {
-      if (!state.paused && !state.finished) {
+      if (currentView === 'sudoku' && !state.paused && !state.finished) {
         state.seconds++;
         timerEl.textContent = formatTime(state.seconds);
         if (state.seconds % 5 === 0) saveState();
@@ -284,8 +351,53 @@
     }
   }
 
+  function getBoardSignature(board) {
+    return board.map((row) => row.join('')).join('');
+  }
+
+  function getPlayedPuzzlesMap() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLAYED));
+      return saved && typeof saved === 'object' ? saved : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function recordPlayedPuzzle(difficulty, signature) {
+    const map = getPlayedPuzzlesMap();
+    const list = Array.isArray(map[difficulty]) ? map[difficulty] : [];
+    if (!list.includes(signature)) {
+      list.push(signature);
+      if (list.length > MAX_PLAYED_HISTORY) {
+        list.shift();
+      }
+      map[difficulty] = list;
+      try {
+        localStorage.setItem(STORAGE_KEYS.PLAYED, JSON.stringify(map));
+      } catch {
+        // Ignorar si storage no está disponible
+      }
+    }
+  }
+
+  function generateUniquePuzzle(difficulty) {
+    const map = getPlayedPuzzlesMap();
+    const playedSet = new Set(Array.isArray(map[difficulty]) ? map[difficulty] : []);
+    let generated = SudokuEngine.generatePuzzle(difficulty);
+    let signature = getBoardSignature(generated.puzzle);
+
+    for (let attempt = 0; attempt < 25 && playedSet.has(signature); attempt++) {
+      generated = SudokuEngine.generatePuzzle(difficulty);
+      signature = getBoardSignature(generated.puzzle);
+    }
+
+    recordPlayedPuzzle(difficulty, signature);
+    return generated;
+  }
+
   function startNewGame(difficulty = state.difficulty) {
-    const generated = SudokuEngine.generatePuzzle(difficulty);
+    const generated = generateUniquePuzzle(difficulty);
     const config = SudokuEngine.DIFFICULTIES[difficulty];
 
     state.difficulty = difficulty;
@@ -301,7 +413,7 @@
     state.ignoreMistakeLimit = false;
     state.hintsLeft = config.maxHints;
     state.seconds = 0;
-    state.paused = false;
+    state.paused = true;
     state.pausedByStatsModal = false;
     state.finished = false;
     state.history = [];
@@ -312,6 +424,48 @@
     renderAll();
     saveState();
     startTimer();
+  }
+
+  function resetCurrentGame() {
+    const wasRunning = !state.paused && !state.finished;
+    if (wasRunning) {
+      state.paused = true;
+    }
+
+    showConfirmModal({
+      emoji: '↺',
+      title: '¿Reiniciar este Sudoku?',
+      message: 'Se borrarán tus avances actuales y el tiempo volverá a 00:00.',
+      confirmText: 'Sí, reiniciar',
+      onCancel: () => {
+        if (wasRunning) {
+          state.paused = false;
+        }
+      },
+      onConfirm: () => {
+        const config = SudokuEngine.DIFFICULTIES[state.difficulty];
+        state.board = SudokuEngine.cloneBoard(state.puzzle);
+        state.notes = createEmptyNotes();
+        state.selected = findFirstEditableCell();
+        state.notesMode = false;
+        state.score = 0;
+        state.scoredCells = [];
+        state.mistakes = 0;
+        state.ignoreMistakeLimit = false;
+        state.hintsLeft = config.maxHints;
+        state.seconds = 0;
+        state.paused = true;
+        state.pausedByStatsModal = false;
+        state.finished = false;
+        state.history = [];
+
+        hideModal();
+        updatePauseUI();
+        renderAll();
+        saveState();
+        startTimer();
+      },
+    });
   }
 
   function pushHistory() {
@@ -485,8 +639,15 @@
     pauseBtn.textContent = state.paused ? '▶' : '⏸';
     pauseBtn.setAttribute(
       'aria-label',
-      state.paused ? 'Reanudar partida' : 'Pausar partida'
+      state.paused ? 'Empezar o reanudar partida' : 'Pausar partida'
     );
+    const isFreshStart = state.seconds === 0 && state.history.length === 0;
+    if (pauseTitleEl) {
+      pauseTitleEl.textContent = isFreshStart
+        ? '¿Lista para jugar?'
+        : 'Juego en pausa';
+    }
+    resumeBtn.textContent = isFreshStart ? 'Empezar juego' : 'Reanudar';
   }
 
   function animateCell(row, col) {
@@ -736,8 +897,14 @@
 
   function syncThemeColor(isDark) {
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', isDark ? '#0f1420' : '#f4f6fb');
+      themeColorMeta.setAttribute('content', isDark ? '#0f1020' : '#f8f5fc');
     }
+  }
+
+  function syncThemeIcons(isDark) {
+    themeIcons.forEach((icon) => {
+      icon.textContent = isDark ? '☀️' : '🌙';
+    });
   }
 
   function initTheme() {
@@ -747,13 +914,13 @@
       window.matchMedia('(prefers-color-scheme: dark)').matches;
     const isDark = saved ? saved === 'dark' : prefersDark;
     document.body.classList.toggle('dark', isDark);
-    themeIcon.textContent = isDark ? '☀️' : '🌙';
+    syncThemeIcons(isDark);
     syncThemeColor(isDark);
   }
 
   function toggleTheme() {
     const isDark = document.body.classList.toggle('dark');
-    themeIcon.textContent = isDark ? '☀️' : '🌙';
+    syncThemeIcons(isDark);
     syncThemeColor(isDark);
     try {
       localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
@@ -776,8 +943,9 @@
   hintBtn.addEventListener('click', handleHint);
   newGameBtn.addEventListener('click', () => startNewGame(state.difficulty));
   pauseBtn.addEventListener('click', togglePause);
+  sudokuResetBtn.addEventListener('click', resetCurrentGame);
   resumeBtn.addEventListener('click', togglePause);
-  themeToggleBtn.addEventListener('click', toggleTheme);
+  themeToggleBtns.forEach((btn) => btn.addEventListener('click', toggleTheme));
   statsBtn.addEventListener('click', openStatsModal);
   statsCloseBtn.addEventListener('click', closeStatsModal);
   statsOkBtn.addEventListener('click', closeStatsModal);
@@ -802,6 +970,11 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (!confirmModalBackdrop.classList.contains('hidden')) {
+      if (e.key === 'Escape') closeConfirmModal(true);
+      return;
+    }
+    if (currentView !== 'sudoku') return;
     if (!statsModalBackdrop.classList.contains('hidden')) {
       if (e.key === 'Escape') closeStatsModal();
       return;
@@ -858,18 +1031,102 @@
     }
   });
 
-  // Inicialización
-  initTheme();
-  buildBoardDOM();
-  buildNumpadDOM();
+  // Navegación entre Menú, Sudoku y Sopas de letras
+  function updateMenuBadges() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && !saved.finished && Array.isArray(saved.board)) {
+        const diffLabel =
+          SudokuEngine.DIFFICULTIES[saved.difficulty]?.label || 'Fácil';
+        menuSudokuBadge.textContent = `En curso · ${diffLabel}`;
+        menuSudokuBadge.classList.remove('hidden');
+      } else {
+        menuSudokuBadge.classList.add('hidden');
+      }
+    } catch {
+      menuSudokuBadge.classList.add('hidden');
+    }
 
-  if (loadSavedState()) {
-    updateDifficultyUI();
-    renderAll();
-    startTimer();
-  } else {
-    startNewGame('facil');
+    if (typeof WordSearchApp !== 'undefined') {
+      const wsSummary = WordSearchApp.getSavedSummary();
+      if (wsSummary) {
+        menuWsBadge.textContent = `En curso · ${wsSummary.foundCount}/${wsSummary.total}`;
+        menuWsBadge.classList.remove('hidden');
+      } else {
+        menuWsBadge.classList.add('hidden');
+      }
+    }
   }
+
+  function ensureSudokuReady() {
+    if (sudokuInitialized) return;
+    sudokuInitialized = true;
+    buildBoardDOM();
+    buildNumpadDOM();
+
+    if (loadSavedState()) {
+      updateDifficultyUI();
+      renderAll();
+    } else {
+      startNewGame('facil');
+    }
+  }
+
+  function showView(viewName) {
+    if (currentView === 'sudoku' && sudokuInitialized && !state.finished) {
+      saveState();
+      stopTimer();
+    }
+    if (currentView === 'wordsearch' && typeof WordSearchApp !== 'undefined') {
+      WordSearchApp.close();
+    }
+
+    currentView = viewName;
+    viewMenu.classList.toggle('hidden', viewName !== 'menu');
+    viewSudoku.classList.toggle('hidden', viewName !== 'sudoku');
+    viewWordSearch.classList.toggle('hidden', viewName !== 'wordsearch');
+
+    if (viewName === 'menu') {
+      updateMenuBadges();
+    } else if (viewName === 'sudoku') {
+      ensureSudokuReady();
+      if (!state.finished) {
+        state.paused = true;
+        updatePauseUI();
+      }
+      startTimer();
+    } else if (viewName === 'wordsearch' && typeof WordSearchApp !== 'undefined') {
+      WordSearchApp.open();
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  window.showHomeMenu = () => showView('menu');
+
+  openSudokuBtn.addEventListener('click', () => showView('sudoku'));
+  openWordSearchBtn.addEventListener('click', () => showView('wordsearch'));
+  sudokuBackBtn.addEventListener('click', () => showView('menu'));
+  wsBackBtn.addEventListener('click', () => showView('menu'));
+
+  document.addEventListener('visibilitychange', () => {
+    if (
+      document.hidden &&
+      currentView === 'sudoku' &&
+      sudokuInitialized &&
+      !state.paused &&
+      !state.finished
+    ) {
+      state.paused = true;
+      updatePauseUI();
+      saveState();
+    }
+  });
+
+  // Inicialización: arranca siempre en el menú principal
+  initTheme();
+  showView('menu');
 
   // Registrar Service Worker para uso sin conexión (PWA en iPad)
   if (
