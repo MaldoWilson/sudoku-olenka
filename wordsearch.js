@@ -6,8 +6,8 @@
  */
 
 const WordSearchEngine = (() => {
-  const GRID_SIZE = 18;
-  const WORDS_PER_GAME = 30;
+  const GRID_SIZE = 16;
+  const WORDS_PER_GAME = 25;
 
   // Frecuencia aproximada de letras en español para rellenar espacios vacíos
   const SPANISH_FILL_LETTERS =

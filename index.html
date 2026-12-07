@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" href="icon-180.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=28" />
 </head>
 <body>
   <div class="app">
@@ -225,7 +225,7 @@
       <section class="stats-bar" aria-label="Estadísticas de la sopa de letras">
         <div class="stat">
           <span class="stat-label">Encontradas</span>
-          <span class="stat-value" id="ws-found-display">0 / 30</span>
+          <span class="stat-value" id="ws-found-display">0 / 25</span>
         </div>
         <div class="stat">
           <span class="stat-label">Pistas</span>
@@ -280,7 +280,7 @@
             <h2>Palabras a buscar</h2>
           </div>
 
-          <div id="ws-word-list" class="ws-word-list" aria-label="Lista de 30 palabras"></div>
+          <div id="ws-word-list" class="ws-word-list" aria-label="Lista de 25 palabras"></div>
         </aside>
       </main>
     </section>
@@ -347,7 +347,7 @@
     <div class="modal-card">
       <div id="ws-win-emoji" class="modal-emoji" aria-hidden="true">🎉</div>
       <h2 id="ws-win-title">¡Sopa completada!</h2>
-      <p id="ws-win-message" class="modal-message">¡Encontraste las 30 palabras!</p>
+      <p id="ws-win-message" class="modal-message">¡Encontraste las 25 palabras!</p>
 
       <div class="modal-stats">
         <div class="modal-stat">
@@ -403,9 +403,9 @@
     </div>
   </div>
 
-  <script src="sudoku.js"></script>
-  <script src="wordsearch.js"></script>
-  <script src="wordsearch-ui.js"></script>
-  <script src="app.js"></script>
+  <script src="sudoku.js?v=27"></script>
+  <script src="wordsearch.js?v=27"></script>
+  <script src="wordsearch-ui.js?v=27"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>

@@ -673,7 +673,7 @@ const WordSearchApp = (() => {
       ? '¡Nuevo récord!'
       : '¡Sopa completada!';
     winModalMessage.textContent = isNewRecord
-      ? 'Encontraste las 30 palabras en tu mejor tiempo para esta temática.'
+      ? 'Encontraste las 25 palabras en tu mejor tiempo para esta temática.'
       : '¡Encontraste todas las palabras de esta sopa de letras!';
     winModalTheme.textContent = theme ? `${theme.emoji} ${theme.label}` : state.themeId;
     winModalTime.textContent = formatTime(state.seconds);
