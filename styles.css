@@ -1700,58 +1700,19 @@ body.dark .cw-letter.cw-solved {
   color: var(--cell-error-text);
 }
 
-/* Teclado español en pantalla */
-.cw-keyboard {
-  width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 8px;
-  box-shadow: var(--shadow);
-}
-
-.cw-kb-row {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-}
-
-.cw-key {
-  flex: 1 1 0;
-  max-width: 48px;
-  height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: background-color 0.12s ease, transform 0.08s ease, border-color 0.12s ease;
-}
-
-.cw-key:hover {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-}
-
-.cw-key:active {
-  transform: scale(0.93);
-  background: var(--primary);
-  color: #fff;
-}
-
-.cw-key-wide {
-  flex: 1.55 1 0;
-  max-width: 72px;
-  font-size: 1.05rem;
+/* Input oculto para activar el teclado nativo de celular/tablet sin zoom en iOS */
+.cw-native-input {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font-size: 16px;
+  pointer-events: none;
 }
 
 /* Panel lateral de pistas */

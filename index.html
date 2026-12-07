@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="icon" type="image/png" href="icon-180.png" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=33" />
 </head>
 <body>
   <div class="app">
@@ -369,6 +369,17 @@
           </div>
 
           <div class="cw-board-wrapper">
+            <input
+              id="cw-native-input"
+              class="cw-native-input"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              aria-label="Escribir letra en el crucigrama"
+            />
             <div id="cw-board" class="cw-board" role="grid" aria-label="Tablero de crucigrama"></div>
             <div id="cw-pause-overlay" class="pause-overlay hidden" aria-hidden="true">
               <div class="pause-card">
@@ -377,8 +388,6 @@
               </div>
             </div>
           </div>
-
-          <div id="cw-keyboard" class="cw-keyboard" aria-label="Teclado en español"></div>
         </div>
 
         <aside class="cw-sidebar" aria-label="Pistas y controles del crucigrama">
@@ -576,7 +585,7 @@
   <script src="wordsearch.js?v=29"></script>
   <script src="wordsearch-ui.js?v=29"></script>
   <script src="crossword.js?v=32"></script>
-  <script src="crossword-ui.js?v=29"></script>
+  <script src="crossword-ui.js?v=33"></script>
   <script src="app.js?v=29"></script>
 </body>
 </html>

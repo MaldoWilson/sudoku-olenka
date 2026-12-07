@@ -13,12 +13,6 @@ const CrosswordApp = (() => {
     THEME_QUEUE: 'crossword_theme_queue_v1',
   };
 
-  const KEYBOARD_ROWS = [
-    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ñ'],
-    ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫'],
-  ];
-
   let initialized = false;
   let isActiveView = false;
   let timerId = null;
@@ -43,7 +37,7 @@ const CrosswordApp = (() => {
   let prevClueBtn;
   let nextClueBtn;
   let boardEl;
-  let keyboardEl;
+  let nativeInputEl;
   let cluesHEl;
   let cluesVEl;
   let checkBtn;
@@ -443,30 +437,19 @@ const CrosswordApp = (() => {
     }
   }
 
-  function buildKeyboardDOM() {
-    keyboardEl.innerHTML = '';
-    for (const rowKeys of KEYBOARD_ROWS) {
-      const rowEl = document.createElement('div');
-      rowEl.className = 'cw-kb-row';
-      for (const key of rowKeys) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = key === '⌫' ? 'cw-key cw-key-wide' : 'cw-key';
-        btn.textContent = key;
-        btn.setAttribute(
-          'aria-label',
-          key === '⌫' ? 'Borrar letra' : `Letra ${key}`
-        );
-        btn.addEventListener('click', () => {
-          if (key === '⌫') {
-            handleBackspace();
-          } else {
-            handleLetterInput(key);
-          }
-        });
-        rowEl.appendChild(btn);
-      }
-      keyboardEl.appendChild(rowEl);
+  function focusNativeInput() {
+    if (!nativeInputEl || state.paused || state.finished) return;
+    nativeInputEl.value = ' ';
+    try {
+      nativeInputEl.focus({ preventScroll: true });
+    } catch {
+      nativeInputEl.focus();
+    }
+  }
+
+  function blurNativeInput() {
+    if (nativeInputEl) {
+      nativeInputEl.blur();
     }
   }
 
@@ -531,6 +514,7 @@ const CrosswordApp = (() => {
     renderBoard();
     renderActiveClue();
     renderCluesList();
+    focusNativeInput();
   }
 
   function selectWord(word) {
@@ -547,6 +531,7 @@ const CrosswordApp = (() => {
     renderBoard();
     renderActiveClue();
     renderCluesList();
+    focusNativeInput();
   }
 
   function cycleClue(delta) {
@@ -776,6 +761,11 @@ const CrosswordApp = (() => {
     if (state.finished) return;
     state.paused = !state.paused;
     updatePauseUI();
+    if (state.paused) {
+      blurNativeInput();
+    } else {
+      focusNativeInput();
+    }
   }
 
   function updatePauseUI() {
@@ -798,6 +788,7 @@ const CrosswordApp = (() => {
   function handleVictory() {
     state.finished = true;
     stopTimer();
+    blurNativeInput();
     const { isNewRecord } = recordVictoryStats(state.themeId, state.seconds);
     saveState();
     renderStats();
@@ -1037,6 +1028,7 @@ const CrosswordApp = (() => {
     }
 
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (document.activeElement === nativeInputEl) return;
       const normalized = CrosswordEngine.normalizeWord(e.key);
       if (normalized.length === 1) {
         e.preventDefault();
@@ -1065,7 +1057,7 @@ const CrosswordApp = (() => {
     prevClueBtn = document.getElementById('cw-prev-clue-btn');
     nextClueBtn = document.getElementById('cw-next-clue-btn');
     boardEl = document.getElementById('cw-board');
-    keyboardEl = document.getElementById('cw-keyboard');
+    nativeInputEl = document.getElementById('cw-native-input');
     cluesHEl = document.getElementById('cw-clues-h');
     cluesVEl = document.getElementById('cw-clues-v');
     checkBtn = document.getElementById('cw-check-btn');
@@ -1089,7 +1081,25 @@ const CrosswordApp = (() => {
     statsOkBtn = document.getElementById('cw-stats-ok-btn');
     resetStatsBtn = document.getElementById('cw-reset-stats-btn');
 
-    buildKeyboardDOM();
+    // Entrada con teclado nativo del dispositivo (celular, tablet y PC)
+    if (nativeInputEl) {
+      nativeInputEl.addEventListener('input', (e) => {
+        if (state.paused || state.finished) {
+          nativeInputEl.value = ' ';
+          return;
+        }
+        const raw = nativeInputEl.value || '';
+        nativeInputEl.value = ' ';
+        if (e.inputType === 'deleteContentBackward' || raw === '') {
+          handleBackspace();
+          return;
+        }
+        const normalized = CrosswordEngine.normalizeWord(raw);
+        for (const ch of normalized) {
+          handleLetterInput(ch);
+        }
+      });
+    }
 
     pauseBtn.addEventListener('click', togglePause);
     resetBtn.addEventListener('click', resetCurrentGame);
@@ -1181,6 +1191,7 @@ const CrosswordApp = (() => {
   function close() {
     isActiveView = false;
     stopTimer();
+    blurNativeInput();
     if (initialized && !state.finished) {
       saveState();
     }

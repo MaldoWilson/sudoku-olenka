@@ -1,4 +1,4 @@
-const CACHE_NAME = 'olenka-sudoku-v32';
+const CACHE_NAME = 'olenka-sudoku-v33';
 const ASSETS = [
   './',
   './index.html',
